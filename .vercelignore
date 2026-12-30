@@ -2,4 +2,14 @@ Foto  Ambar/
 Foto Ambar/
 .git/
 node_modules/
+scratch/
+__pycache__/
+*.pyc
+*.py
+*.bat
+*.ttf
+Super_Ambar_Movil.html
+js/sprite_assets.js
+historia_instagram_super_ambar.png
+
 

@@ -1318,6 +1318,201 @@ function buildLevel2_3FrostCastle() {
   };
 }
 
+// ============================================================================
+// MUNDO 2-4: PARQUE COSTERO EN PATINES (TURBO & RIELES DE GRIND)
+// ============================================================================
+function buildLevel2_4Skate() {
+  const cols = 175;
+  const grid = createEmptyGrid(cols);
+  const coins = [];
+  const enemies = [];
+  const platforms = [];
+
+  // Sunny coastal promenade ground with skate gap jumps
+  fillRect(grid, 0, 13, 38, 2, '#');
+  fillRect(grid, 43, 13, 34, 2, '#');
+  fillRect(grid, 82, 13, 36, 2, '#');
+  fillRect(grid, 123, 13, 52, 2, '#');
+
+  // Opening power-ups and turbo strip
+  grid[9][8] = '?';
+  grid[9][10] = 'M';
+  grid[9][12] = '?';
+  grid[12][16] = 'T';
+  grid[12][20] = 'T';
+
+  // First Grind Rail ('=') over enemies & coins!
+  for (let c = 24; c <= 35; c++) {
+    grid[10][c] = '=';
+    if (c % 2 === 0) coins.push({ x: c * 32 + 4, y: 8 * 32 });
+  }
+  enemies.push({ type: 'goomba', x: 28 * 32, y: 12 * 32 });
+  enemies.push({ type: 'koopa', x: 33 * 32, y: 12 * 32 });
+
+  // Launch spring over gap 1
+  grid[12][37] = 'J';
+  for (let c = 38; c <= 43; c++) {
+    coins.push({ x: c * 32 + 4, y: 6 * 32 });
+  }
+
+  // Elevated double-tier skate rails
+  for (let c = 47; c <= 58; c++) {
+    grid[10][c] = '=';
+  }
+  for (let c = 56; c <= 68; c++) {
+    grid[7][c] = '=';
+    if (c % 2 === 0) coins.push({ x: c * 32 + 4, y: 5 * 32 });
+  }
+  grid[9][62] = 'S'; // Super Estrella!
+  enemies.push({ type: 'robot', x: 52 * 32, y: 12 * 32 });
+  enemies.push({ type: 'koopa', x: 64 * 32, y: 12 * 32 });
+  enemies.push({ type: 'cloud', x: 70 * 32, y: 6 * 32, baseY: 6 * 32 });
+
+  // Moving platform over gap 2
+  platforms.push({
+    x: 77 * 32,
+    y: 10 * 32,
+    w: 104,
+    h: 20,
+    minX: 76 * 32,
+    maxX: 82 * 32,
+    vx: 1.6,
+    vy: 0,
+    style: 'cloud'
+  });
+
+  const checkpointCol = 85;
+
+  // High-speed turbo & grind combo arena
+  grid[12][89] = 'T';
+  grid[12][93] = 'T';
+  for (let c = 96; c <= 112; c++) {
+    grid[9][c] = '=';
+    if (c % 2 === 0) coins.push({ x: c * 32 + 4, y: 7 * 32 });
+  }
+  grid[6][104] = 'L'; // 1-UP!
+  enemies.push({ type: 'goomba', x: 99 * 32, y: 12 * 32 });
+  enemies.push({ type: 'robot', x: 107 * 32, y: 12 * 32 });
+
+  grid[12][116] = 'J';
+  for (let c = 118; c <= 123; c++) {
+    coins.push({ x: c * 32 + 4, y: 5 * 32 });
+  }
+
+  // Final turbo rail stretch & stairs
+  grid[12][128] = 'T';
+  for (let c = 132; c <= 144; c++) {
+    grid[10][c] = '=';
+  }
+  addAmbarCoinBanner(coins, 126, 2);
+  enemies.push({ type: 'koopa', x: 138 * 32, y: 12 * 32 });
+  addStairs(grid, 148, 6, 1);
+
+  return {
+    id: 13,
+    name: 'MUNDO 2-4: PARQUE COSTERO EN PATINES',
+    subtitle: '¡Deslízate sobre rieles dorados, haz Grind Combos y usa los paneles Turbo!',
+    theme: 10,
+    bgm: 'ice',
+    isSkateLevel: true,
+    cols,
+    rows: 15,
+    grid,
+    coins,
+    enemies,
+    platforms,
+    checkpointX: checkpointCol * 32,
+    flagX: 160 * 32,
+    castleX: 164 * 32
+  };
+}
+
+// ============================================================================
+// MUNDO 2-5: ARRECIFE DE CORAL DE LA SIRENA (NIVEL ACUÁTICO)
+// ============================================================================
+function buildLevel2_5Mermaid() {
+  const cols = 170;
+  const grid = createEmptyGrid(cols);
+  const coins = [];
+  const enemies = [];
+  const platforms = [];
+
+  // Sandy coral seabed across the whole reef
+  fillRect(grid, 0, 13, cols, 2, '#');
+
+  // Coral arches, underwater pipes & treasure blocks
+  grid[9][10] = '?';
+  grid[9][12] = 'M';
+  grid[9][14] = '?';
+
+  addPipe(grid, 20, 10);
+  addPipe(grid, 34, 9);
+
+  // Coral reefs mid-water
+  fillRect(grid, 24, 6, 6, 1, 'C');
+  for (let c = 25; c <= 29; c++) {
+    coins.push({ x: c * 32 + 4, y: 4 * 32 });
+  }
+
+  enemies.push({ type: 'fish', x: 26 * 32, y: 8 * 32, baseY: 8 * 32, vx: -1.3 });
+  enemies.push({ type: 'jellyfish', x: 38 * 32, y: 6 * 32, baseY: 6 * 32 });
+  enemies.push({ type: 'fish', x: 48 * 32, y: 10 * 32, baseY: 10 * 32, vx: -1.5 });
+
+  // Sunken coral tunnel
+  fillRect(grid, 44, 4, 16, 1, 'B');
+  grid[4][52] = 'S'; // Super Estrella submarina!
+  fillRect(grid, 46, 10, 12, 1, 'C');
+  for (let c = 47; c <= 56; c += 2) {
+    coins.push({ x: c * 32 + 4, y: 7 * 32 });
+  }
+
+  enemies.push({ type: 'jellyfish', x: 64 * 32, y: 8 * 32, baseY: 8 * 32 });
+  enemies.push({ type: 'fish', x: 70 * 32, y: 5 * 32, baseY: 5 * 32, vx: -1.4 });
+  enemies.push({ type: 'fish', x: 76 * 32, y: 9 * 32, baseY: 9 * 32, vx: -1.6 });
+
+  const checkpointCol = 82;
+
+  // Deep coral pillars
+  addPipe(grid, 88, 9);
+  addPipe(grid, 98, 8);
+  addPipe(grid, 108, 10);
+
+  grid[6][93] = 'M';
+  grid[5][103] = 'L'; // 1-UP!
+
+  enemies.push({ type: 'jellyfish', x: 94 * 32, y: 7 * 32, baseY: 7 * 32 });
+  enemies.push({ type: 'fish', x: 104 * 32, y: 6 * 32, baseY: 6 * 32, vx: -1.5 });
+  enemies.push({ type: 'jellyfish', x: 114 * 32, y: 8 * 32, baseY: 8 * 32 });
+  enemies.push({ type: 'fish', x: 122 * 32, y: 5 * 32, baseY: 5 * 32, vx: -1.7 });
+  enemies.push({ type: 'fish', x: 132 * 32, y: 9 * 32, baseY: 9 * 32, vx: -1.4 });
+
+  // Coin school of fish wave
+  for (let c = 116; c <= 136; c += 2) {
+    const waveRow = 6 + Math.round(Math.sin(c * 0.6) * 2);
+    coins.push({ x: c * 32 + 4, y: waveRow * 32 });
+  }
+
+  addStairs(grid, 144, 5, 1);
+
+  return {
+    id: 14,
+    name: 'MUNDO 2-5: ARRECIFE DE CORAL DE LA SIRENA',
+    subtitle: '¡Nada como Ámbar Sirena entre peces, medusas y corales brillantes!',
+    theme: 11,
+    bgm: 'water',
+    isMermaidLevel: true,
+    cols,
+    rows: 15,
+    grid,
+    coins,
+    enemies,
+    platforms,
+    checkpointX: checkpointCol * 32,
+    flagX: 156 * 32,
+    castleX: 160 * 32
+  };
+}
+
 window.LEVEL_BUILDERS = [
   buildLevel1,
   buildLevel2,
@@ -1330,5 +1525,7 @@ window.LEVEL_BUILDERS = [
   buildLevelSecret,
   buildLevel2_1Glacier,
   buildLevel2_2GhostHouse,
-  buildLevel2_3FrostCastle
+  buildLevel2_3FrostCastle,
+  buildLevel2_4Skate,
+  buildLevel2_5Mermaid
 ];

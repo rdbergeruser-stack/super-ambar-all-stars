@@ -18,7 +18,9 @@ const STAR_COINS_DATA = {
   9: [{ col: 38, row: 4 }, { col: 84, row: 6 }, { col: 136, row: 4 }],
   10: [{ col: 34, row: 5 }, { col: 80, row: 4 }, { col: 126, row: 5 }],
   11: [{ col: 36, row: 5 }, { col: 82, row: 6 }, { col: 128, row: 4 }],
-  12: [{ col: 32, row: 6 }, { col: 78, row: 5 }, { col: 124, row: 4 }]
+  12: [{ col: 32, row: 6 }, { col: 78, row: 5 }, { col: 124, row: 4 }],
+  13: [{ col: 30, row: 6 }, { col: 62, row: 4 }, { col: 104, row: 5 }],
+  14: [{ col: 28, row: 4 }, { col: 72, row: 6 }, { col: 124, row: 5 }]
 };
 
 class SuperAmbarGame {
@@ -34,6 +36,7 @@ class SuperAmbarGame {
 
     this.currentLevelIdx = 0;
     this.score = 0;
+    this.highScore = 0;
     this.coinsCount = 0;
     this.lives = 5;
 
@@ -84,9 +87,11 @@ class SuperAmbarGame {
     ];
 
     this.world2Nodes = [
-      { id: 0, levelIdx: 9, x: 180, y: 320, name: '2-1 Glacial', subtitle: 'Valle Glacial y Bosque Nevado', icon: 'glacier', paths: { right: 1 }, unlocked: true, cleared: false },
-      { id: 1, levelIdx: 10, x: 440, y: 250, name: '2-2 Mansión', subtitle: 'Mansión Encantada de los Boos', icon: 'ghost', paths: { left: 0, right: 2 }, unlocked: false, cleared: false },
-      { id: 2, levelIdx: 11, x: 700, y: 160, name: '2-3 Castillo', subtitle: 'Fortaleza Glacial del Rey Escarcha', icon: 'ice_castle', paths: { left: 1 }, unlocked: false, cleared: false }
+      { id: 0, levelIdx: 9, x: 180, y: 320, name: '2-1 Glacial', subtitle: 'Valle Glacial y Bosque Nevado', icon: 'glacier', paths: { right: 1, down: 3 }, unlocked: true, cleared: false },
+      { id: 1, levelIdx: 10, x: 440, y: 250, name: '2-2 Mansión', subtitle: 'Mansión Encantada de los Boos', icon: 'ghost', paths: { left: 0, right: 2, down: 4 }, unlocked: false, cleared: false },
+      { id: 2, levelIdx: 11, x: 700, y: 160, name: '2-3 Castillo', subtitle: 'Fortaleza Glacial del Rey Escarcha', icon: 'ice_castle', paths: { left: 1 }, unlocked: false, cleared: false },
+      { id: 3, levelIdx: 12, x: 310, y: 375, name: '2-4 Patines', subtitle: 'Parque Costero en Patines', icon: 'skate', paths: { up: 0, right: 4 }, unlocked: true, cleared: false },
+      { id: 4, levelIdx: 13, x: 575, y: 355, name: '2-5 Sirena', subtitle: 'Arrecife de Coral de la Sirena', icon: 'mermaid', paths: { up: 1, left: 3 }, unlocked: true, cleared: false }
     ];
 
     this.currentMapNodeId = 0;
@@ -106,6 +111,7 @@ class SuperAmbarGame {
     this.secretPathUnlockedAnim = 0;
     this.isSecretExit = false;
 
+    this.loadProgress();
     this.bindEvents();
     this.loadLevel(0, false);
     this.state = 'TITLE';
@@ -132,7 +138,84 @@ class SuperAmbarGame {
     }
     this.mapAmbar.isMoving = false;
     window.retroAudio.playSfx('mapMove');
+    this.saveProgress();
     this.updateLevelButtonsUI();
+  }
+
+  saveProgress() {
+    try {
+      const payload = {
+        v: 1,
+        highScore: this.highScore,
+        currentWorld: this.currentWorld,
+        currentMapNodeId: this.currentMapNodeId,
+        savedStarCoins: this.savedStarCoins,
+        world1: this.world1Nodes.map(n => ({ id: n.id, unlocked: !!n.unlocked, cleared: !!n.cleared })),
+        world2: this.world2Nodes.map(n => ({ id: n.id, unlocked: !!n.unlocked, cleared: !!n.cleared }))
+      };
+      localStorage.setItem('super_ambar_save_v1', JSON.stringify(payload));
+    } catch (e) {}
+  }
+
+  loadProgress() {
+    try {
+      const raw = localStorage.getItem('super_ambar_save_v1');
+      if (!raw) return;
+      const data = JSON.parse(raw);
+      if (!data || typeof data !== 'object') return;
+      if (typeof data.highScore === 'number') this.highScore = data.highScore;
+      if (data.savedStarCoins && typeof data.savedStarCoins === 'object') {
+        this.savedStarCoins = data.savedStarCoins;
+      }
+      if (Array.isArray(data.world1)) {
+        data.world1.forEach(saved => {
+          const node = this.world1Nodes.find(n => n.id === saved.id);
+          if (node) {
+            node.unlocked = node.unlocked || !!saved.unlocked;
+            node.cleared = !!saved.cleared;
+          }
+        });
+      }
+      if (Array.isArray(data.world2)) {
+        data.world2.forEach(saved => {
+          const node = this.world2Nodes.find(n => n.id === saved.id);
+          if (node) {
+            node.unlocked = node.unlocked || !!saved.unlocked;
+            node.cleared = !!saved.cleared;
+          }
+        });
+      }
+      if (data.currentWorld === 1 || data.currentWorld === 2) {
+        this.currentWorld = data.currentWorld;
+      }
+      if (typeof data.currentMapNodeId === 'number' && this.mapNodes[data.currentMapNodeId]) {
+        this.currentMapNodeId = data.currentMapNodeId;
+        this.mapAmbar.x = this.mapNodes[this.currentMapNodeId].x;
+        this.mapAmbar.y = this.mapNodes[this.currentMapNodeId].y;
+      }
+    } catch (e) {}
+  }
+
+  resetProgress() {
+    try {
+      localStorage.removeItem('super_ambar_save_v1');
+    } catch (e) {}
+    this.highScore = 0;
+    this.score = 0;
+    this.coinsCount = 0;
+    this.lives = 5;
+    this.savedStarCoins = {};
+    this.world1Nodes.forEach((n, i) => {
+      n.unlocked = i === 0;
+      n.cleared = false;
+    });
+    this.world2Nodes.forEach((n, i) => {
+      n.unlocked = (i === 0 || i === 3 || i === 4);
+      n.cleared = false;
+    });
+    this.currentWorld = 1;
+    this.currentMapNodeId = 0;
+    this.enterMapScreen();
   }
 
   createDefaultPlayer(keepPower = false) {
@@ -386,6 +469,7 @@ class SuperAmbarGame {
   selectLevel(idx) {
     this.currentLevelIdx = idx;
     this.checkpointReached = false;
+    this.currentWorld = idx < 9 ? 1 : 2;
     const nodeIdx = this.mapNodes.findIndex(n => n.levelIdx === idx);
     if (nodeIdx !== -1) {
       this.currentMapNodeId = nodeIdx;
@@ -430,6 +514,15 @@ class SuperAmbarGame {
       this.player.w = 56;
       this.player.h = 38;
       this.player.y = 6 * TILE_SIZE;
+    } else if (this.level.isSkateLevel) {
+      this.player.onSkates = true;
+      this.player.w = 34;
+      this.player.h = 54;
+    } else if (this.level.isMermaidLevel) {
+      this.player.isMermaid = true;
+      this.player.w = 48;
+      this.player.h = 34;
+      this.player.y = 6 * TILE_SIZE;
     }
 
     if (this.checkpointReached && this.level.checkpointX) {
@@ -467,13 +560,16 @@ class SuperAmbarGame {
       y: e.y,
       w: e.w || (e.type === 'cloud' ? 44 : 36),
       h: e.h || (e.type === 'cloud' ? 46 : 36),
-      vx: e.type === 'boss' ? -1.4 : -1.1,
-      vy: 0,
+      vx: e.vx !== undefined ? e.vx : (e.type === 'boss' ? -1.4 : -1.1),
+      vy: e.vy || 0,
       onGround: false,
       squished: false,
       squishTimer: 0,
       inShell: false,
-      baseY: e.baseY || e.y,
+      sliding: !!e.sliding,
+      baseX: e.baseX !== undefined ? e.baseX : e.x,
+      baseY: e.baseY !== undefined ? e.baseY : e.y,
+      shootTimer: e.shootTimer || 0,
       hp: e.hp || 1,
       maxHp: e.maxHp || 1,
       minX: e.minX || 0,
@@ -1351,6 +1447,7 @@ class SuperAmbarGame {
           this.savedStarCoins[this.currentLevelIdx] = [false, false, false];
         }
         this.savedStarCoins[this.currentLevelIdx][sc.index] = true;
+        this.saveProgress();
         this.addScore(1000, sc.x, sc.y);
         const collectedCount = this.starCoins.filter(s => s.collected).length;
         this.addFloatingText(sc.x, sc.y - 18, `¡MONEDA ESTRELLA ${collectedCount}/3! +1000`, '#fde047');
@@ -1856,6 +1953,7 @@ class SuperAmbarGame {
 
     this.isSecretExit = false;
     this.checkpointReached = false;
+    this.saveProgress();
     this.enterMapScreen();
   }
 
@@ -2019,6 +2117,10 @@ class SuperAmbarGame {
 
   addScore(pts, x, y) {
     this.score += pts;
+    if (this.score > this.highScore) {
+      this.highScore = this.score;
+      this.saveProgress();
+    }
     this.addFloatingText(x, y, `+${pts}`, '#fff1b8');
   }
 
@@ -5290,6 +5392,47 @@ class SuperAmbarGame {
       ctx.stroke();
 
       ctx.restore();
+    } else if (node.icon === 'skate') {
+      // Coastal Skatepark Bonus Node
+      ctx.fillStyle = '#0284c7';
+      ctx.beginPath();
+      ctx.arc(x, y, 16, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#fde047';
+      ctx.fillRect(x - 7, y - 4, 14, 7);
+      ctx.fillStyle = '#f472b6';
+      ctx.beginPath();
+      ctx.arc(x - 4, y + 6, 3, 0, Math.PI * 2);
+      ctx.arc(x + 4, y + 6, 3, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = '#bae6fd';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(x, y, 16, 0, Math.PI * 2);
+      ctx.stroke();
+    } else if (node.icon === 'mermaid') {
+      // Mermaid Coral Reef Bonus Node
+      ctx.fillStyle = '#0e7490';
+      ctx.beginPath();
+      ctx.arc(x, y, 16, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#2dd4bf';
+      ctx.beginPath();
+      ctx.moveTo(x - 7, y - 5);
+      ctx.quadraticCurveTo(x + 2, y - 6, x + 7, y + 3);
+      ctx.lineTo(x + 10, y + 7);
+      ctx.lineTo(x + 2, y + 6);
+      ctx.quadraticCurveTo(x - 5, y + 4, x - 7, y - 5);
+      ctx.fill();
+
+      ctx.strokeStyle = '#67e8f9';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(x, y, 16, 0, Math.PI * 2);
+      ctx.stroke();
     } else if (node.icon === 'glacier') {
       // Glacier Snowflake Node
       ctx.fillStyle = '#0369a1';

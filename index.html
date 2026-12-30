@@ -66,6 +66,12 @@
         <button class="retro-btn level-btn" onclick="window.game && window.game.selectLevel(11)" title="¡Mundo 2-3: Fortaleza Glacial del Rey Escarcha!">
           👑 2-3 Castillo
         </button>
+        <button class="retro-btn level-btn" onclick="window.game && window.game.selectLevel(12)" title="¡Mundo 2-4 Bonus: Parque Costero en Patines y Rieles!">
+          🛼 2-4 Patines
+        </button>
+        <button class="retro-btn level-btn" onclick="window.game && window.game.selectLevel(13)" title="¡Mundo 2-5 Bonus: Arrecife de Coral de la Sirena!">
+          🧜‍♀️ 2-5 Sirena
+        </button>
         <button class="retro-btn" onclick="window.game && window.game.cycleAmbarPowerUp()" title="Cambiar el look de Ámbar (Tecla T)">
           👓 Look
         </button>
@@ -80,6 +86,9 @@
         </button>
         <button class="retro-btn" id="btnFullscreen" onclick="toggleFullscreenBtn()" title="Pantalla Completa para Celular o PC">
           ⛶ Pantalla
+        </button>
+        <button class="retro-btn" id="btnResetSave" onclick="resetProgressBtn()" title="Reiniciar progreso guardado">
+          🗑️ Reset
         </button>
       </div>
     </header>
@@ -129,7 +138,6 @@
   </div>
 
   <script src="js/audio.js"></script>
-  <script src="js/sprite_assets.js"></script>
   <script src="js/sprites.js"></script>
   <script src="js/levels.js"></script>
   <script src="js/game.js"></script>
@@ -172,6 +180,12 @@
           await document.exitFullscreen();
         }
       } catch (e) {}
+    }
+
+    function resetProgressBtn() {
+      if (window.game && confirm('¿Reiniciar todo el progreso guardado (niveles desbloqueados, Star Coins y récord)?')) {
+        window.game.resetProgress();
+      }
     }
 
     // Automatically activate touch gamepad on mobile phones & tablets!

@@ -43,36 +43,57 @@ class SpriteRenderer {
   }
 
   loadSpriteAssets() {
-    if (!window.SPRITE_ASSETS) return;
+    const assets = window.SPRITE_ASSETS || null;
 
-    ['jeans', 'hoodie', 'bike', 'fly', 'skate', 'mermaid', 'cloud', 'boss', 'boo', 'frost_boss'].forEach(group => {
-      if (Array.isArray(window.SPRITE_ASSETS[group])) {
-        this.images[group] = window.SPRITE_ASSETS[group].map(src => {
-          const img = new Image();
-          img.src = src;
-          return img;
-        });
-      }
-    });
+    const groupFallbacks = {
+      jeans: ['assets/ambar_jeans_0.png', 'assets/ambar_jeans_1.png', 'assets/ambar_jeans_2.png', 'assets/ambar_jeans_3.png'],
+      hoodie: ['assets/ambar_hoodie_0.png', 'assets/ambar_hoodie_1.png', 'assets/ambar_hoodie_2.png', 'assets/ambar_hoodie_3.png'],
+      bike: ['assets/ambar_bike_0.png', 'assets/ambar_bike_1.png'],
+      fly: ['assets/ambar_fly_0.png', 'assets/ambar_fly_1.png'],
+      skate: ['assets/ambar_skate_0.png', 'assets/ambar_skate_1.png', 'assets/ambar_skate_2.png', 'assets/ambar_skate_3.png'],
+      mermaid: ['assets/ambar_mermaid_0.png', 'assets/ambar_mermaid_1.png'],
+      cloud: ['assets/enemy_cloud_0.png', 'assets/enemy_cloud_1.png'],
+      boss: ['assets/boss_0.png', 'assets/boss_1.png', 'assets/boss_2.png'],
+      boo: ['assets/boo_0.png', 'assets/boo_1.png'],
+      frost_boss: ['assets/frost_boss_0.png', 'assets/frost_boss_1.png', 'assets/frost_boss_2.png']
+    };
 
-    ['goomba', 'koopa', 'robot', 'mushroom', 'oneup', 'star', 'rainbow', 'shell'].forEach(key => {
-      if (window.SPRITE_ASSETS[key]) {
+    Object.keys(groupFallbacks).forEach(group => {
+      const sources = (assets && Array.isArray(assets[group]) && assets[group].length > 0)
+        ? assets[group]
+        : groupFallbacks[group];
+      this.images[group] = sources.map(src => {
         const img = new Image();
-        img.src = window.SPRITE_ASSETS[key];
-        this.images[key] = img;
-      }
+        img.src = src;
+        return img;
+      });
     });
 
-    if (window.SPRITE_ASSETS.map_world1) {
+    const singleFallbacks = {
+      goomba: 'assets/enemy_goomba.png',
+      koopa: 'assets/enemy_koopa.png',
+      robot: 'assets/enemy_robot.png',
+      mushroom: 'assets/item_mushroom.png',
+      oneup: 'assets/item_oneup.png',
+      star: 'assets/item_star.png',
+      rainbow: 'assets/item_rainbow.png',
+      shell: 'assets/item_shell.png'
+    };
+
+    Object.keys(singleFallbacks).forEach(key => {
+      const src = (assets && assets[key]) ? assets[key] : singleFallbacks[key];
       const img = new Image();
-      img.src = window.SPRITE_ASSETS.map_world1;
-      this.mapImages.world1 = img;
-    }
-    if (window.SPRITE_ASSETS.map_world2) {
-      const img = new Image();
-      img.src = window.SPRITE_ASSETS.map_world2;
-      this.mapImages.world2 = img;
-    }
+      img.src = src;
+      this.images[key] = img;
+    });
+
+    const map1Img = new Image();
+    map1Img.src = (assets && assets.map_world1) ? assets.map_world1 : 'assets/map_world1.png';
+    this.mapImages.world1 = map1Img;
+
+    const map2Img = new Image();
+    map2Img.src = (assets && assets.map_world2) ? assets.map_world2 : 'assets/map_world2.png';
+    this.mapImages.world2 = map2Img;
 
     const bgMap = {
       bg_castle_final: 'castleFinal',
@@ -84,7 +105,7 @@ class SpriteRenderer {
     };
     for (const key in bgMap) {
       const target = bgMap[key];
-      const src = (window.SPRITE_ASSETS && window.SPRITE_ASSETS[key]) ? window.SPRITE_ASSETS[key] : `assets/${key}.png`;
+      const src = (assets && assets[key]) ? assets[key] : `assets/${key}.png`;
       const img = new Image();
       img.src = src;
       this.bgImages[target] = img;
@@ -92,8 +113,8 @@ class SpriteRenderer {
 
     const castleKeys = ['1_1', '1_2', '1_3', '1_4', '1_5', '1_6', '1_7', '1_8', '1_s', '2_1', '2_2', '2_3'];
     castleKeys.forEach(k => {
-      const src = (window.SPRITE_ASSETS && window.SPRITE_ASSETS.castles && window.SPRITE_ASSETS.castles[k])
-        ? window.SPRITE_ASSETS.castles[k]
+      const src = (assets && assets.castles && assets.castles[k])
+        ? assets.castles[k]
         : `assets/castle_${k}.png`;
       const img = new Image();
       img.src = src;
@@ -106,12 +127,12 @@ class SpriteRenderer {
     const byId = {
       1: '1_1', 2: '1_2', 3: '1_3', 4: '1_4', 5: '1_5',
       6: '1_6', 7: '1_7', 8: '1_8', 9: '1_s',
-      10: '2_1', 11: '2_2', 12: '2_3'
+      10: '2_1', 11: '2_2', 12: '2_3', 13: '1_4', 14: '1_5'
     };
     const byTheme = {
       1: '1_1', 2: '1_2', 3: '1_3', 4: '1_4', 5: '1_5',
       6: '1_6', 7: '1_7', 8: '1_8', 9: '1_s',
-      12: '2_1', 13: '2_2', 14: '2_3'
+      10: '1_4', 11: '1_5', 12: '2_1', 13: '2_2', 14: '2_3'
     };
     const key = (level.id && byId[level.id]) || (level.theme && byTheme[level.theme]) || '1_1';
     return this.castleImages[key] || this.castleImages['1_1'];
@@ -287,29 +308,30 @@ class SpriteRenderer {
           : (Math.floor(time * 3) % frames.length);
 
         const img = frames[frameIdx] || frames[0];
-        const targetH = player.displayHeight || 68;
+        const targetH = player.displayHeight || 52;
         const aspect = img.naturalWidth / Math.max(1, img.naturalHeight);
         const targetW = Math.round(targetH * aspect);
+        const hoverY = Math.sin(time * 5.5) * 2.2;
 
-        // Center vertically so swimming rotation is centered on Ámbar's body
-        ctx.translate(0, -targetH * 0.42);
+        // Center vertically so horizontal swimming rotation is centered on Ámbar's body
+        ctx.translate(0, -player.h / 2 + hoverY);
         ctx.rotate(swimPitch);
 
         ctx.drawImage(
           img,
           Math.round(-targetW / 2),
-          Math.round(-targetH * 0.58),
+          Math.round(-targetH / 2),
           targetW,
           targetH
         );
 
-        // Subtle underwater bubble trail from her swimming tail
+        // Subtle underwater bubble trail from her swimming tail fin
         if (speed > 0.4 && Math.random() < 0.4) {
-          ctx.fillStyle = 'rgba(255, 255, 255, 0.7)';
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
           ctx.beginPath();
           ctx.arc(
-            -targetW * 0.28 + (Math.random() - 0.5) * 8,
-            targetH * 0.35 + Math.random() * 6,
+            -targetW * 0.44 + (Math.random() - 0.5) * 6,
+            (Math.random() - 0.5) * 10,
             1.5 + Math.random() * 1.5,
             0,
             Math.PI * 2

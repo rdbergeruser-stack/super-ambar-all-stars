@@ -1,19 +1,14 @@
 #!/usr/bin/env python3
 """
 sync_movil.py
-Synchronizes Super_Ambar_Movil.html with the latest content from:
-- css/style.css
-- js/audio.js
-- js/sprite_assets.js
-- js/sprites.js
-- js/levels.js
-- js/game.js
+Builds the standalone offline Super_Ambar_Movil.html directly from index.html
+and inlines css/style.css + js/audio.js + js/sprite_assets.js + js/sprites.js + js/levels.js + js/game.js.
 """
-
-import re
 
 def sync_movil():
     print("Reading external files...")
+    with open("index.html", "r", encoding="utf-8") as f:
+        html = f.read()
     with open("css/style.css", "r", encoding="utf-8") as f:
         css_content = f.read()
     with open("js/audio.js", "r", encoding="utf-8") as f:
@@ -26,43 +21,40 @@ def sync_movil():
         levels_content = f.read()
     with open("js/game.js", "r", encoding="utf-8") as f:
         game_content = f.read()
+    with open("js/modern_hd.js", "r", encoding="utf-8") as f:
+        modern_hd_content = f.read()
 
-    print("Reading Super_Ambar_Movil.html...")
-    with open("Super_Ambar_Movil.html", "r", encoding="utf-8") as f:
-        html = f.read()
+    # Inline stylesheet
+    css_link = '<link rel="stylesheet" href="css/style.css" />'
+    if css_link not in html:
+        raise RuntimeError("Could not find css/style.css link in index.html")
+    html = html.replace(css_link, f"<style>\n{css_content}\n  </style>", 1)
 
-    # 1. Update <style>...</style>
-    style_pattern = r"(<style>)(.*?)(</style>)"
-    html = re.sub(style_pattern, rf"\1\n{css_content}\n\3", html, count=1, flags=re.DOTALL)
+    # Inline all JS files (including sprite_assets.js for 100% offline standalone mobile play)
+    scripts_block = (
+        '  <script src="js/audio.js"></script>\n'
+        '  <script src="js/sprites.js"></script>\n'
+        '  <script src="js/levels.js"></script>\n'
+        '  <script src="js/game.js"></script>\n'
+        '  <script src="js/modern_hd.js"></script>'
+    )
+    if scripts_block not in html:
+        raise RuntimeError("Could not find expected script tags in index.html")
 
-    # 2. Update the 5 external scripts (indexes 0 to 4 among <script> blocks)
-    # Match all <script>...</script>
-    scripts = list(re.finditer(r"(<script>)(.*?)(</script>)", html, flags=re.DOTALL))
-    if len(scripts) < 6:
-        print(f"Error: expected at least 6 <script> tags, found {len(scripts)}")
-        return
-
-    # Replace from back to front to preserve string indices
-    replacements = [
-        (4, game_content),
-        (3, levels_content),
-        (2, sprites_content),
-        (1, sprite_assets_content),
-        (0, audio_content),
-    ]
-
-    for idx, new_code in replacements:
-        m = scripts[idx]
-        start = m.start()
-        end = m.end()
-        html = html[:start] + f"<script>\n{new_code}\n</script>" + html[end:]
-        # re-scan scripts for accurate coordinates if needed, but since we go back to front:
-        # idx 4 is the latest, then 3, 2, 1, 0, so earlier match start/ends remain valid!
+    inlined_scripts = (
+        f"  <script>\n{audio_content}\n  </script>\n"
+        f"  <script>\n{sprite_assets_content}\n  </script>\n"
+        f"  <script>\n{sprites_content}\n  </script>\n"
+        f"  <script>\n{levels_content}\n  </script>\n"
+        f"  <script>\n{game_content}\n  </script>\n"
+        f"  <script>\n{modern_hd_content}\n  </script>"
+    )
+    html = html.replace(scripts_block, inlined_scripts, 1)
 
     with open("Super_Ambar_Movil.html", "w", encoding="utf-8") as f:
         f.write(html)
 
-    print(f"Super_Ambar_Movil.html updated successfully! (Size: {len(html)} bytes)")
+    print(f"Super_Ambar_Movil.html generated successfully! (Size: {len(html)} bytes)")
 
 if __name__ == "__main__":
     sync_movil()
