@@ -34,6 +34,7 @@ class SpriteRenderer {
       castleFinal: null,
       cavern1_5: null,
       space1_S: null,
+      skate2_4: null,
       glacial2_1: null,
       mansion2_2: null,
       frostCitadel2_3: null
@@ -99,6 +100,7 @@ class SpriteRenderer {
       bg_castle_final: 'castleFinal',
       bg_cavern_1_5: 'cavern1_5',
       bg_space_1_s: 'space1_S',
+      bg_skate_2_4: 'skate2_4',
       bg_glacial_2_1: 'glacial2_1',
       bg_mansion_2_2: 'mansion2_2',
       bg_frost_citadel_2_3: 'frostCitadel2_3'
@@ -383,7 +385,7 @@ class SpriteRenderer {
         }
 
         const img = frames[skateCycle] || frames[0];
-        const targetH = player.displayHeight || (isSuper ? 86 : 56);
+        const targetH = player.displayHeight || (isSuper ? 86 : 72);
         const aspect = img.naturalWidth / Math.max(1, img.naturalHeight);
         const targetW = Math.round(targetH * aspect);
 

@@ -1319,99 +1319,87 @@ function buildLevel2_3FrostCastle() {
 }
 
 // ============================================================================
-// MUNDO 2-4: PARQUE COSTERO EN PATINES (TURBO & RIELES DE GRIND)
+// MUNDO 2-4: PARQUE COSTERO EN PATINES (VELOCIDAD, TURBO Y RIELES FLUIDOS)
 // ============================================================================
 function buildLevel2_4Skate() {
-  const cols = 175;
+  const cols = 185;
   const grid = createEmptyGrid(cols);
   const coins = [];
   const enemies = [];
   const platforms = [];
 
-  // Sunny coastal promenade ground with skate gap jumps
-  fillRect(grid, 0, 13, 38, 2, '#');
-  fillRect(grid, 43, 13, 34, 2, '#');
-  fillRect(grid, 82, 13, 36, 2, '#');
-  fillRect(grid, 123, 13, 52, 2, '#');
+  // Continuous, smooth coastal boardwalk ground — NO frustrating pits blocking flow!
+  fillRect(grid, 0, 13, cols, 2, '#');
 
-  // Opening power-ups and turbo strip
-  grid[9][8] = '?';
-  grid[9][10] = 'M';
-  grid[9][12] = '?';
-  grid[12][16] = 'T';
-  grid[12][20] = 'T';
+  // Opening speedway: clean runway + first turbo boost strip (no low boxes in the way!)
+  grid[12][10] = 'T';
+  grid[12][14] = 'T';
+  for (let c = 11; c <= 18; c += 2) {
+    coins.push({ x: c * 32 + 4, y: 11 * 32 });
+  }
 
-  // First Grind Rail ('=') over enemies & coins!
-  for (let c = 24; c <= 35; c++) {
+  // First sweeping low grind rail (easy hop-on, or skate smoothly right underneath!)
+  for (let c = 22; c <= 36; c++) {
     grid[10][c] = '=';
-    if (c % 2 === 0) coins.push({ x: c * 32 + 4, y: 8 * 32 });
+    if (c % 2 === 0) coins.push({ x: c * 32 + 4, y: 8 * 32 + 8 });
   }
-  enemies.push({ type: 'goomba', x: 28 * 32, y: 12 * 32 });
-  enemies.push({ type: 'koopa', x: 33 * 32, y: 12 * 32 });
+  enemies.push({ type: 'goomba', x: 30 * 32, y: 12 * 32 });
 
-  // Launch spring over gap 1
-  grid[12][37] = 'J';
-  for (let c = 38; c <= 43; c++) {
-    coins.push({ x: c * 32 + 4, y: 6 * 32 });
+  // Flowing spring launch into a high sky-rail combo!
+  grid[12][41] = 'J';
+  for (let c = 43; c <= 46; c++) {
+    coins.push({ x: c * 32 + 4, y: (9 - (c - 43)) * 32 });
   }
-
-  // Elevated double-tier skate rails
-  for (let c = 47; c <= 58; c++) {
-    grid[10][c] = '=';
-  }
-  for (let c = 56; c <= 68; c++) {
+  for (let c = 47; c <= 64; c++) {
     grid[7][c] = '=';
-    if (c % 2 === 0) coins.push({ x: c * 32 + 4, y: 5 * 32 });
+    if (c % 2 === 0) coins.push({ x: c * 32 + 4, y: 5 * 32 + 8 });
   }
-  grid[9][62] = 'S'; // Super Estrella!
-  enemies.push({ type: 'robot', x: 52 * 32, y: 12 * 32 });
-  enemies.push({ type: 'koopa', x: 64 * 32, y: 12 * 32 });
-  enemies.push({ type: 'cloud', x: 70 * 32, y: 6 * 32, baseY: 6 * 32 });
+  // Safe open boardwalk underneath with a high power-up block (row 9 — easy to jump for, never blocks skating!)
+  grid[9][54] = 'M';
+  enemies.push({ type: 'koopa', x: 58 * 32, y: 12 * 32 });
 
-  // Moving platform over gap 2
-  platforms.push({
-    x: 77 * 32,
-    y: 10 * 32,
-    w: 104,
-    h: 20,
-    minX: 76 * 32,
-    maxX: 82 * 32,
-    vx: 1.6,
-    vy: 0,
-    style: 'cloud'
-  });
+  // Mid-level turbo boulevard!
+  grid[12][70] = 'T';
+  grid[12][74] = 'T';
+  grid[12][78] = 'T';
+  for (let c = 71; c <= 81; c += 2) {
+    coins.push({ x: c * 32 + 4, y: 11 * 32 });
+  }
 
   const checkpointCol = 85;
 
-  // High-speed turbo & grind combo arena
-  grid[12][89] = 'T';
-  grid[12][93] = 'T';
-  for (let c = 96; c <= 112; c++) {
-    grid[9][c] = '=';
-    if (c % 2 === 0) coins.push({ x: c * 32 + 4, y: 7 * 32 });
-  }
-  grid[6][104] = 'L'; // 1-UP!
-  enemies.push({ type: 'goomba', x: 99 * 32, y: 12 * 32 });
-  enemies.push({ type: 'robot', x: 107 * 32, y: 12 * 32 });
-
-  grid[12][116] = 'J';
-  for (let c = 118; c <= 123; c++) {
-    coins.push({ x: c * 32 + 4, y: 5 * 32 });
-  }
-
-  // Final turbo rail stretch & stairs
-  grid[12][128] = 'T';
-  for (let c = 132; c <= 144; c++) {
+  // Cascade of 2 rhythmic grind rails (flow from rail 1 -> jump -> rail 2!)
+  for (let c = 90; c <= 104; c++) {
     grid[10][c] = '=';
+    if (c % 2 === 0) coins.push({ x: c * 32 + 4, y: 8 * 32 + 8 });
   }
-  addAmbarCoinBanner(coins, 126, 2);
-  enemies.push({ type: 'koopa', x: 138 * 32, y: 12 * 32 });
-  addStairs(grid, 148, 6, 1);
+  for (let c = 107; c <= 122; c++) {
+    grid[8][c] = '=';
+    if (c % 2 === 0) coins.push({ x: c * 32 + 4, y: 6 * 32 + 8 });
+  }
+  grid[5][115] = 'S'; // Super Estrella Invencible high above the rail!
+  enemies.push({ type: 'goomba', x: 98 * 32, y: 12 * 32 });
+  enemies.push({ type: 'koopa', x: 114 * 32, y: 12 * 32 });
+
+  // Final Sunset Turbo Sprint with AMBAR Coin Banner in the sky!
+  grid[12][128] = 'T';
+  grid[12][132] = 'T';
+  grid[12][136] = 'J';
+  for (let c = 140; c <= 156; c++) {
+    grid[9][c] = '=';
+  }
+  addAmbarCoinBanner(coins, 134, 2);
+  grid[6][148] = 'L'; // Bonus 1-UP!
+  enemies.push({ type: 'koopa', x: 148 * 32, y: 12 * 32 });
+
+  // Final turbo boost straight into the goal flagpole!
+  grid[12][160] = 'T';
+  grid[12][164] = 'T';
 
   return {
     id: 13,
     name: 'MUNDO 2-4: PARQUE COSTERO EN PATINES',
-    subtitle: '¡Deslízate sobre rieles dorados, haz Grind Combos y usa los paneles Turbo!',
+    subtitle: '¡Pista continua al atardecer con Turbo, rieles dorados y Grind Combos sin frenar!',
     theme: 10,
     bgm: 'ice',
     isSkateLevel: true,
@@ -1422,8 +1410,8 @@ function buildLevel2_4Skate() {
     enemies,
     platforms,
     checkpointX: checkpointCol * 32,
-    flagX: 160 * 32,
-    castleX: 164 * 32
+    flagX: 171 * 32,
+    castleX: 175 * 32
   };
 }
 
